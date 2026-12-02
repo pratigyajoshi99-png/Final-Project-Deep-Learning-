@@ -1,21 +1,10 @@
-# Reproducing a Transformer-Based QoE Estimator for Video Streaming (Track 1)
+
 
 Polina Orhunova (sih56), Pratigya Joshi (pvk24)
 
 Reproduction of: M. A. Hamidi et al., *"A Transformer-Based Modelling Approach for Robust QoE
 Estimation in Video Streaming"*, MedComNet 2025, doi:10.1109/MedComNet65822.2025.11103557.
 No public code exists, so everything here was written from the paper.
-
-The code covers the proposal plus the four changes the professor asked for:
-
-| Review comment | Where it is handled |
-|---|---|
-| 1. Fix the protocol: CV, early stopping on a separate inner split, mean + spread over folds and seeds | `qoe/evaluation.py` (`run_cv`): outer group k-fold, inner group split for early stopping, several seeds |
-| 2. Test where SMOGN is applied (before the split vs. inside training folds) | `python run.py smogn-study` (`--smogn none/inside/before`, `--protocol paper`) |
-| 3. Truly held-out test on the two unused validation databases | `python run.py heldout` (VL04, VL13) |
-| 4. Baselines: run P.1203 yourselves, a linear model on summary features, a small LSTM/GRU | `python run.py p1203`, `--models linear gru lstm p1203` |
-
-## Setup (Colab or local)
 
 ```bash
 git clone https://github.com/itu-p1203/open-dataset data/open-dataset
