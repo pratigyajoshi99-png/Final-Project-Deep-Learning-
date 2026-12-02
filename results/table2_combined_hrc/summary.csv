@@ -1,0 +1,2 @@
+dataset,train_device,eval_device,model,rmse_mean,rmse_std,pcc_mean,pcc_std,scc_mean,scc_std,runs,rmse_all_mean,pooled_rmse,pooled_rmse_std,pooled_pcc,pooled_scc
+TR04+TR06,pc,pc,transformer,0.8333908793761621,0.18984951776405157,0.5531546966169605,0.2471349217351704,0.4548218603503682,0.2697852945240077,5,0.8333908793761621,0.8575243694770478,,0.5267622819826401,0.4772147184703841

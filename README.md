@@ -57,7 +57,9 @@ qoe/models.py       Transformer (Fig. 2), GRU/LSTM, ridge regression on summary 
 qoe/p1203.py        runs the ITU-T P.1203 reference software (mode 0)
 qoe/evaluation.py   metrics, group k-fold, nested CV, SMOGN placement, held-out evaluation
 qoe/paper.py        the paper's Table II, for comparison
-notebooks/colab.ipynb
+notebooks/colab.ipynb                              runs the main pipeline in Colab
+notebooks/alternative_pytorch_implementation.ipynb  our first, independent PyTorch version (not the main pipeline, see below)
+results/            summaries of every run (summary.md, runs.csv, predictions.csv, config.json)
 ```
 
 ## Data
@@ -128,6 +130,90 @@ The command prints the difference to `O46.csv` as a sanity check.
 Finding: P.1203 mode 0 on TR04/TR06 reproduces the paper's P.1203 rows almost exactly (e.g. PC TR04
 RMSE 0.5258 vs. 0.5257 in the paper, mobile TR06 0.3965 vs. 0.3964). The paper's P.1203 numbers
 were therefore computed on the same 82 PVSs, even though Sec. V says they come from all 30 P.NATS databases.
+
+**Our run of the reference software** (itu-p1203 v1.12, mode 0; `results/p1203/p1203_metrics_official.csv`
+and `..._features.csv`):
+
+| Data | PC RMSE (PCC) official | PC RMSE features | Mobile RMSE (PCC) official | Mobile RMSE features |
+|---|---|---|---|---|
+| TR04 | 0.515 (0.88) | 0.514 | 0.393 (0.91) | 0.398 |
+| TR06 | 0.379 (0.95) | 0.378 | 0.423 (0.91) | 0.388 |
+| TR04+TR06 | 0.482 (0.90) | 0.481 | 0.401 (0.90) | 0.395 |
+| VL04 | 0.654 (0.74) | 0.653 | – | – |
+| VL13 | 0.575 (0.87) | 0.576 | – | – |
+
+Compared with `O46.csv` (made with v1.4.1): mean |difference| 0.04 (official) and 0.13 (features). The current
+software version gives slightly different scores, but the same metrics up to ±0.03 RMSE. The VL rows are a true
+held-out result for P.1203. The TR rows are not, because TR04/TR06 were used when P.1203 was developed.
+
+## Results (summary)
+
+RMSE (mean ± std over folds × seeds); PCC in brackets. Paper, Table II: PC TR04 0.393, PC TR04+TR06 0.370,
+mobile TR04 0.355. **Noise floor:** predicting each PVS's MOS by the mean MOS of the other PVSs with the same
+HRC (identical input) gives RMSE 0.476 (PC) / 0.399 (mobile) on TR04+TR06. A model that only sees the
+(Q, D, S) input cannot do better than this on average, and the paper's numbers are below it.
+
+**0. Table II format** (main pipeline; folds by PVS; SMOGN inside; 3 seeds × 5 folds unless noted;
+`results/table2*`)
+
+| Data | Device | Transformer | Linear (ridge) | P.1203 (software) | Paper Transformer |
+|---|---|---|---|---|---|
+| TR04 | PC | 0.541 ± 0.088 | 0.550 ± 0.252 | 0.506 ± 0.099 | 0.393 |
+| TR04 | mobile | 0.467 ± 0.080 | 0.502 ± 0.202 | 0.387 ± 0.069 | 0.355 |
+| TR06 | PC | 0.573 ± 0.134 | 0.783 ± 1.260* | 0.364 ± 0.118 | 0.303 |
+| TR06 | mobile | 0.441 ± 0.131 | 0.637 ± 0.983* | 0.405 ± 0.149 | 0.286 |
+| TR04+TR06 | PC | 0.509 ± 0.092 (seed 0) | 0.485 ± 0.091 | 0.476 ± 0.078 | 0.370 |
+| TR04+TR06 | mobile | – | 0.477 ± 0.105 | 0.398 ± 0.050 | 0.355 |
+
+\* TR06 has only 22 PVSs (about 4 per test fold). One fold produces a very large linear-model error, so its
+mean and std are not meaningful. The TR06 and TR04+TR06 Transformer rows were run with Keras on the PyTorch backend.
+P.1203 is not trained, so its rows only show how its fixed predictions score on the same test folds.
+
+**1. How folds are formed matters most** (main pipeline, Transformer, PC, SMOGN inside, honest early stopping)
+
+| Data | Folds by PVS (identical inputs in train and test) | Folds by HRC (unseen conditions) |
+|---|---|---|
+| TR04 | 0.541 ± 0.088 (0.82), 3 seeds | – |
+| TR04+TR06 | 0.509 ± 0.092 (0.86), seed 0 | 0.833 ± 0.190 (0.55), seed 0 |
+
+With PVS folds, the model essentially recognises the HRC and returns the MOS of its twins, which lands
+near the noise floor. With HRC folds it is worse than a linear model on 5 summary features (0.57).
+(The TR04+TR06 rows: `results/table2_combined*`, run with Keras on the PyTorch backend. A rerun of the
+TR04 row in that setup gives 0.558, which matches.)
+
+**2. SMOGN placement and the paper's likely protocol**
+
+| Setting | Main pipeline (TR04, mobile, PVS folds) | Alternative notebook (TR04+TR06, PC) |
+|---|---|---|
+| no SMOGN | 0.503 ± 0.110 | 0.799 (grouped) |
+| SMOGN inside the training part | 0.452 ± 0.057 | 0.754 (grouped) / 0.696 (random) |
+| SMOGN before the split | **0.341 ± 0.066** | 0.671 (grouped) |
+| SMOGN before + early stopping on the test videos | – | **0.516 (grouped) / 0.602 (random)**; mobile 0.414 |
+
+Both leaks make the model look clearly better. With them, our numbers approach the paper's.
+
+**3. Baselines on TR04+TR06 (PC)**: linear model 0.57 (0.78–0.84); GRU 0.68–0.71; P.1203 mode 0
+(reference software, `run.py p1203` and the alternative notebook) **0.48 (0.90)**. P.1203 was developed with TR04/TR06,
+so this is not a held-out result for it.
+
+**4. Held-out databases (trained on TR04+TR06, PC)**
+
+| Model | VL04 (60 PVSs) | VL13 (15 PVSs, 240–280 s) |
+|---|---|---|
+| Transformer (main, 3 seeds) | 0.676 ± 0.061 | 0.988 ± 0.034 |
+| Transformer (alternative, 10 models) | 0.771 ± 0.237 | 1.349 ± 0.321 |
+| GRU (alternative) | 0.722 ± 0.109 | 0.977 ± 0.120 |
+| Linear on summary features | 0.53–0.60 | 0.77–0.85 |
+| P.1203 mode 0 (reference software run, both pipelines) | 0.618–0.654 | 0.557–0.575 |
+
+The Transformer generalises worst. On VL13 it fails because its sequences are longer than anything in training:
+with `channels_first` pooling every second has its own input weight, and seconds beyond ~204 were always zero
+padding during training.
+
+**Conclusion.** Under honest evaluation the reproduced Transformer does not reach the reported accuracy, and it
+does not beat simple baselines on unseen conditions or unseen databases. Numbers like the paper's appear only
+when identical inputs are shared between train and test, SMOGN is applied before the split, or the test fold is
+used for early stopping. Two independent implementations agree on this.
 
 ## Licences
 

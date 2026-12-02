@@ -1,4 +1,6 @@
 data/
-results/
+open-dataset.zip
+.venv/
 __pycache__/
 *.pyc
+results/*_quick/

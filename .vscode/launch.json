@@ -1,0 +1,70 @@
+{
+  // Put this file at qoe_transformer/.vscode/launch.json, then pick a run
+  // from the "Run and Debug" panel (Ctrl+Shift+D) and press F5.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Quick check (1 seed, 2 folds, 3 epochs)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run.py",
+      "args": ["table2", "--quick", "--models", "transformer", "linear", "p1203",
+               "--p1203-source", "precomputed", "--datasets", "TR04",
+               "--devices", "mobile", "--skip-cross", "--tag", "quick"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "TF_CPP_MIN_LOG_LEVEL": "3" }
+    },
+    {
+      "name": "Explore dataset",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run.py",
+      "args": ["explore"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "P.1203 baseline (precomputed)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run.py",
+      "args": ["p1203", "--source", "precomputed"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Table II - Transformer, TR04 (1 seed)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run.py",
+      "args": ["table2", "--models", "transformer", "--seeds", "0",
+               "--datasets", "TR04", "--devices", "mobile", "pc", "--skip-cross"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "TF_CPP_MIN_LOG_LEVEL": "3" }
+    },
+    {
+      "name": "SMOGN study - Transformer, TR04 mobile",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run.py",
+      "args": ["smogn-study", "--models", "transformer", "--seeds", "0",
+               "--datasets", "TR04", "--devices", "mobile", "--no-paper-protocol"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "TF_CPP_MIN_LOG_LEVEL": "3" }
+    },
+    {
+      "name": "Held-out test (VL04, VL13)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/run.py",
+      "args": ["heldout", "--models", "transformer", "linear", "p1203",
+               "--p1203-source", "precomputed", "--seeds", "0", "--devices", "pc"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "TF_CPP_MIN_LOG_LEVEL": "3" }
+    }
+  ]
+}

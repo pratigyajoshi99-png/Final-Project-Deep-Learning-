@@ -1,0 +1,79 @@
+{
+  "cmd": "table2",
+  "data_dir": "data/open-dataset",
+  "out": "results",
+  "tag": "",
+  "quality_map": "nearest",
+  "buffering_q": "zero",
+  "stall_q": "prev",
+  "pad_global": false,
+  "models": [
+    "transformer"
+  ],
+  "seeds": [
+    0
+  ],
+  "folds": 5,
+  "inner_frac": 0.2,
+  "group_by": "pvs",
+  "protocol": "nested",
+  "smogn": "inside",
+  "smogn_ratio": 3.0,
+  "smogn_bins": 4,
+  "smogn_k": 5,
+  "p1203_source": "official",
+  "p1203_csv": null,
+  "n_blocks": 4,
+  "num_heads": 4,
+  "head_size": 256,
+  "ff_filters": 8,
+  "attn_dropout": 0.15,
+  "ff_dropout": 0.15,
+  "mlp_dropout": 0.25,
+  "mlp_dropout_each": false,
+  "l2": 0.0001,
+  "lr": 0.001,
+  "batch_size": 16,
+  "epochs": 300,
+  "patience": 20,
+  "norm_position": "pre",
+  "pooling": "channels_first",
+  "second_conv_filters": "input",
+  "rnn_units": 32,
+  "verbose": 0,
+  "quick": false,
+  "devices": [
+    "mobile",
+    "pc"
+  ],
+  "datasets": [
+    "TR04"
+  ],
+  "skip_cross": true,
+  "cross_protocol": "cv",
+  "model_configs": {
+    "transformer": {
+      "n_blocks": 4,
+      "num_heads": 4,
+      "head_size": 256,
+      "attn_dropout": 0.15,
+      "ff_filters": 8,
+      "ff_dropout": 0.15,
+      "mlp_units": [
+        512,
+        256,
+        128
+      ],
+      "mlp_dropout": 0.25,
+      "l2": 0.0001,
+      "learning_rate": 0.001,
+      "batch_size": 16,
+      "max_epochs": 300,
+      "patience": 20,
+      "norm_position": "pre",
+      "pooling": "channels_first",
+      "second_conv_filters": "input",
+      "mlp_dropout_each": false
+    }
+  }
+}
