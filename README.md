@@ -1,10 +1,6 @@
 
-
-Polina Orhunova (sih56), Pratigya Joshi (pvk24)
-
 Reproduction of: M. A. Hamidi et al., *"A Transformer-Based Modelling Approach for Robust QoE
 Estimation in Video Streaming"*, MedComNet 2025, doi:10.1109/MedComNet65822.2025.11103557.
-No public code exists, so everything here was written from the paper.
 
 ```bash
 git clone https://github.com/itu-p1203/open-dataset data/open-dataset
